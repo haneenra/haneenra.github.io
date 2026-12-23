@@ -1,90 +1,33 @@
-<!doctype html><html><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>Book preview</title>
+<!doctype html><html><meta charset=utf-8><title>Pages</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f5f2;color:#191917;font:15px Arial;overflow:hidden}
-h1{position:absolute;top:0;width:100%;text-align:center;font:normal min(13vw,17vh) Georgia;letter-spacing:-.065em;margin:-.05em 0;white-space:nowrap}
-#stage{position:absolute;top:10%;height:79%;left:50%;transform:translateX(-50%);filter:drop-shadow(0 16px 22px #21160037);touch-action:none}
-#slide{width:100%;height:100%;transition:transform .68s cubic-bezier(.3,.02,.17,1)}
+body{margin:0;overflow:hidden;touch-action:none}
 .sheet{background:white;overflow:hidden;cursor:grab}
 .sheet img{width:100%;height:100%;display:block;pointer-events:none}
-.sheet:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#21160035,transparent 6%,#fff1 9%,transparent 30%);pointer-events:none}
-.sheet:nth-child(even):after{transform:scaleX(-1)}
-.cover{border-radius:0 3% 3% 0}
-nav{position:absolute;bottom:2%;display:flex;gap:5px;left:50%;transform:translateX(-50%);white-space:nowrap}
-button{border:0;background:#171715;color:white;cursor:pointer;height:44px;min-width:44px;border-radius:30px;font:inherit;padding:0 14px}
-button:hover{background:#454540}button:disabled{color:#777;cursor:default}
-#bar{display:flex;background:#171715;border-radius:30px}
-#count{min-width:95px;font-size:13px}
-#exit{position:absolute;top:12px;right:12px;font-size:23px}
-aside{position:absolute;bottom:2.4%;left:2%;font-size:13px;line-height:1.5}
-dialog{border:0;border-radius:20px;padding:22px;max-width:94vw;max-height:87vh}dialog::backdrop{background:#1118}
-#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
-#grid button{padding:0;background:none;color:#111;height:auto;font-size:12px}#grid img{width:min(21vw,13vh);display:block;margin-bottom:4px}
-#options{display:flex;gap:8px;justify-content:center}
-#large{padding:0;background:transparent;max-height:100%;max-width:100%;overflow:auto}
-#large img{width:max(95vw,750px);display:block}#large button{position:fixed;right:15px;top:12px;font-size:22px}
-@media(max-width:960px){aside{display:none}h1{top:3%;font-size:11vw}#exit{top:5px;right:4px;min-width:34px;height:34px;padding:0 8px}}
-@media(prefers-reduced-motion:reduce){#slide{transition:none}}
+.sheet:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#21160035,transparent 7%,#fff1 9%,transparent 30%);pointer-events:none}
+.sheet:nth-child(odd):after{transform:scaleX(-1)}
 </style>
-<h1></h1><div id="stage"><div id="slide"><div id="book"></div></div></div>
-<aside></aside><button id="exit">×</button>
-<nav><div id="bar"><button id="prev">←</button><button id="count"></button><button id="next">→</button></div><button id="menu"></button></nav>
-<dialog id="picker"><div id="options"><button id="other"></button><button id="dismiss">×</button></div><div id="grid"></div></dialog>
-<dialog id="large"><img alt=""><button>×</button></dialog>
+<div id="book"></div>
 <script src="pageflip.js"></script>
 <script>
-const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),ar=params.get('lang')==='ar',L=(a,b)=>ar?a:b
-document.documentElement.lang=ar?'ar':'en'
-const quit=()=>parent.postMessage('close','*')
-$('exit').onclick=quit
-$('exit').ariaLabel=$('dismiss').ariaLabel=L('إغلاق','Close')
-$('prev').ariaLabel=L('السابق','Previous');$('next').ariaLabel=L('التالي','Next')
-$('menu').textContent=L('الصفحات','Pages')
-$('other').textContent=L('الكتاب التالي','Next book')
-$('dismiss').onclick=()=>$('picker').close()
-$('large').onclick=()=>$('large').close()
+let flip
 addEventListener('message',e=>{
- if(e.source!==parent||(location.protocol!=='file:'&&e.origin!==location.origin)||!Array.isArray(e.data)||window.readerStarted)return
- window.readerStarted=true
- const i=Number(params.get('book')),b=e.data[i],files=[b.cover,...b.pages],lang=ar?'ar':'en'
- $('other').onclick=()=>location.replace('reader.html?book='+((i+1)%e.data.length)+'&lang='+lang)
- document.querySelector('aside').dir=ar?'rtl':'ltr'
- document.querySelector('aside').innerHTML=b.aud[lang]+'<br>'+b.n+L(' صفحة · ٨ مختارة',' pages · 8 selected')
- document.querySelector('h1').textContent=L('الكتاب '+'١٤٧٩'[i],'Book '+['One','Four','Seven','Nine'][i])
- if(ar)document.querySelector('h1').style.letterSpacing='normal'
- const single=innerWidth<innerHeight*1.03
- const width=Math.floor(Math.min(innerWidth*(single?.90:.462),(innerHeight-Math.max(74,innerHeight*.11)-innerHeight*.105)*.75))
- const height=Math.floor(width*4/3),stage=$('stage')
- stage.style.width=width*(single?1:2)+'px';stage.style.height=height+'px'
- stage.style.top=Math.max(8,(innerHeight-height-Math.max(0,74-innerHeight*.11))/2)+'px'
- const cover=L('الغلاف','Cover')
- files.forEach((src,j)=>{
- const sheet=document.createElement('div');sheet.className='sheet'+(j?'':' cover')
- sheet.innerHTML='<img draggable="false" src="'+src+'" alt="'+(j||cover)+'">'
- $('book').append(sheet)
- const thumb=document.createElement('button');thumb.innerHTML='<img src="'+src+'" alt="">'+(j||cover)
- thumb.onclick=()=>{flip.turnToPage(j);paint(j);$('picker').close()}
- $('grid').append(thumb)
- })
- const flip=new St.PageFlip($('book'),{width,height,size:'fixed',showCover:true,usePortrait:single,autoSize:false,flippingTime:matchMedia('(prefers-reduced-motion:reduce)').matches?100:780,maxShadowOpacity:.38,mobileScrollSupport:true})
- function paint(j){
- if(!single&&j&&!(j%2))j--
- $('slide').style.transform=j||single?'none':'translateX(-25%)'
- $('prev').disabled=!j;$('next').disabled=j>=files.length-(single?1:2)
- $('count').textContent=j?(single?j:j+' – '+(j+1))+' / '+b.pages.length:cover
+ if(e.source!==parent||(location.protocol!=='file:'&&e.origin!==location.origin))return
+ const {pages,page,instant}=e.data
+ if(!flip&&pages){
+  const book=document.getElementById('book')
+  pages.forEach((src,j)=>{
+   const sheet=document.createElement('div');sheet.className='sheet'
+   const img=new Image();img.src=src;img.alt=String(j+1);img.draggable=false
+   sheet.append(img);book.append(sheet)
+  })
+  flip=new St.PageFlip(book,{width:innerWidth/2,height:innerHeight,size:'fixed',usePortrait:false,autoSize:false,flippingTime:instant?100:760,maxShadowOpacity:.36,mobileScrollSupport:true,startPage:page})
+  flip.on('flip',ev=>parent.postMessage({spread:ev.data>>1},'*'))
+  flip.loadFromHTML(document.querySelectorAll('.sheet'))
+  parent.postMessage('loaded','*')
+ }else if(flip&&Number.isInteger(page)){
+  if(instant)flip.turnToPage(page);else flip.flip(page,'bottom')
  }
- flip.on('flip',ev=>paint(ev.data))
- flip.on('changeState',ev=>{if(ev.data==='flipping'&&!single&&!flip.getCurrentPageIndex())$('slide').style.transform='none';if(ev.data==='read')paint(flip.getCurrentPageIndex())})
- flip.loadFromHTML(document.querySelectorAll('.sheet'))
- flip.turnToPage(Math.min(files.length-1,Number(params.get('p'))||0));paint(flip.getCurrentPageIndex())
- $('prev').onclick=()=>flip.flipPrev('bottom');$('next').onclick=()=>flip.flipNext('bottom')
- $('menu').onclick=()=>$('picker').showModal()
- $('count').ariaLabel=L('تكبير الصفحة','Zoom page')
- $('count').onclick=()=>{let j=flip.getCurrentPageIndex();if(!single&&j&&j%2===0)j--;const pic=$('large').querySelector('img');pic.src=files[j];$('large').querySelectorAll('img+img').forEach(n=>n.remove());if(!single&&j){const second=pic.cloneNode();second.src=files[j+1];pic.after(second)}$('large').showModal();$('large').scrollTo(0,0)}
- addEventListener('keydown',ev=>{if(document.querySelector('dialog[open]'))return
- if(ev.key==='Escape')quit()
- if(ev.key==='ArrowRight')$('next').click()
- if(ev.key==='ArrowLeft')$('prev').click()})
- let timer;addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{params.set('p',flip.getCurrentPageIndex());location.replace('reader.html?'+params)},250)})
 })
+addEventListener('keydown',e=>{if(e.key==='Escape')parent.postMessage('close','*')})
 parent.postMessage('ready','*')
 </script></html>

@@ -1496,6 +1496,10 @@ body{background:radial-gradient(60vmax 50vmax at 15% 0%,color-mix(in srgb,var(--
 }
 @media (prefers-reduced-motion:reduce){.bk-panel>*{transition:none}}
 
+ .paper-reader{position:absolute;transform:translate(-50%,-50%);border:0;opacity:0;pointer-events:none;z-index:270;filter:drop-shadow(0 16px 18px #0005);transition:opacity .22s}
+.bk-stage.paper-ready .paper-reader{opacity:1;pointer-events:auto}
+.bk-stage.paper-ready .bk-book,.bk-stage.paper-ready .bk-sh{visibility:hidden}
+@media(max-width:760px){.bk-panel .bk-aud{display:block}.bk-panel .bk-thumbs{grid-template-columns:repeat(8,1fr);gap:3px}}
 /* page turn */
 .bk-leaf{display:none;transform-origin:0 50%;transform:translateZ(calc(var(--d) / 2 - .5px)) rotateY(var(--la,0deg)) skewY(var(--sk,0deg));transform-style:preserve-3d;pointer-events:none}
 .bk-leaf.on{display:block}
@@ -4004,32 +4008,51 @@ window.__pfWhen('layout').then(()=>{(function(){
       +'<div class="bk-thumbs" style="--k:4">'+b.pages.map((s,j)=>'<button type="button" aria-label="'+L('الصفحة','Page')+' '+(j+1)+'"><img src="'+s+'" alt="" loading="lazy"></button>').join('')+'</div>'
       +'<p class="bk-how" style="--k:5"><i data-lucide="hand"></i>'+L('اسحب الصفحة أو اضغط عليها لتقلبها.','Drag a page or click it to turn it.')+'</p>'
       +'<div class="bk-btns" style="--k:6"><button type="button" class="pri" data-a="turn"><i data-lucide="book-open"></i>'+L('اقلب الصفحة','Turn the page')+'</button><button type="button" data-a="zoom"><i data-lucide="maximize-2"></i>'+L('كبّر الصفحة','Enlarge page')+'</button></div>';
-    panel.querySelectorAll('.bk-thumbs button').forEach((b,j)=>b.onclick=()=>{zoomPage=j;turnTo(j>>1)});
-    panel.querySelector('[data-a="turn"]').onclick=()=>turnTo(spread+1,1);
+    panel.querySelectorAll('.bk-thumbs button').forEach((b,j)=>b.onclick=()=>{zoomPage=j;leafTo(j>>1)});
+    panel.querySelector('[data-a="turn"]').onclick=()=>leafTo(spread+1);
     panel.querySelector('[data-a="zoom"]').onclick=()=>zoom(o.b.pages[zoomPage]);
     if(window.lucide)lucide.createIcons()}
   let zoomPage=0;
-  function open(i){
-    if(!window.HTMLDialogElement)return classicOpen(i)
-    hideTip()
-    const d=document.createElement('dialog'),frame=document.createElement('iframe')
-    d.style.cssText='position:fixed;inset:0;border:none;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#f6f5f2'
-    frame.title=L('تصفّح الكتاب','Book preview')
-    frame.style.cssText='display:block;width:100%;height:100%;border:0'
-    frame.src='reader.html?book='+i+'&lang='+(ar()?'ar':'en')
-    const receive=e=>{
-      if(e.source!==frame.contentWindow||(location.protocol!=='file:'&&e.origin!==location.origin))return
-      if(e.data==='ready')frame.contentWindow.postMessage(BOOKS,'*')
-      if(e.data==='close')d.close()
-    }
-    window.addEventListener('message',receive)
-    const old=root.style.overflow
-    d.onclose=()=>{root.style.overflow=old;window.removeEventListener('message',receive);d.remove()}
-    d.append(frame);document.body.append(d);d.showModal();root.style.overflow='hidden';frame.focus()
+  let reader=null,swapTimer,frameTimer
+  function detach(){
+    clearTimeout(swapTimer);clearTimeout(frameTimer)
+    if(reader)reader.remove()
+    reader=null;stage.classList.remove('paper-ready')
   }
-  function classicOpen(i){const o=books[i];if(!o)return;focus=i;hov=-1;hideTip();spread=0;zoomPage=0;openT=0;stage.classList.add('focus');fillPanel(o);showSpread(0);
+  function attach(){
+    if(focus<0||!W)return
+    detach()
+    const f=reader=document.createElement('iframe')
+    f.title=T(books[focus].b.kind)
+    const small=matchMedia('(max-width:760px)').matches
+    const room=small?panel.offsetTop-24:H*.74
+    const width=2*Math.floor(Math.min(W*(small?.45:.27),room*.75))
+    f.className='paper-reader'
+    f.style.width=width+'px';f.style.height=Math.round(width*2/3)+'px'
+    f.style.left=(small?W/2:W*.685)+'px';f.style.top=(small?panel.offsetTop/2:H/2)+'px'
+    f.src='reader.html?v=spread2'
+    stage.append(f)
+  }
+  addEventListener('message',e=>{
+    if(!reader||focus<0||e.source!==reader.contentWindow||(location.protocol!=='file:'&&e.origin!==location.origin))return
+    if(e.data==='ready')reader.contentWindow.postMessage({pages:books[focus].b.pages,page:spread*2,instant:reduce},'*')
+    if(e.data==='loaded')stage.classList.add('paper-ready')
+    if(e.data==='close')close()
+    if(Number.isInteger(e.data?.spread)){
+      const k=e.data.spread
+      if((zoomPage>>1)!==k)zoomPage=k*2
+      showSpread(k)
+    }
+  })
+  function leafTo(k){
+    k=k%Math.ceil(books[focus].b.pages.length/2)
+    if(reader&&stage.classList.contains('paper-ready'))reader.contentWindow.postMessage({page:2*k,instant:reduce},'*')
+    else showSpread(k)
+  }
+  new ResizeObserver(()=>{if(focus>=0&&reader){clearTimeout(frameTimer);frameTimer=setTimeout(attach,120)}}).observe(stage)
+  function open(i){detach();swapTimer=setTimeout(attach,reduce?0:1180);const o=books[i];if(!o)return;focus=i;hov=-1;hideTip();spread=0;zoomPage=0;openT=0;stage.classList.add('focus');fillPanel(o);showSpread(0);
     books.forEach(b=>{if(b!==o){b.v.rz+=(Math.random()-.5)*240;b.v.z+=150}});clearTimeout(openTimer);openTimer=setTimeout(()=>{if(focus===i)openT=.92},650)}
-  function close(){if(focus<0)return;const o=books[focus];focus=-1;pd=null;if(turn){turn.o.leaf.classList.remove('on');turn=null}openT=0;clearTimeout(openTimer);stage.classList.remove('focus');
+  function close(){detach();if(focus<0)return;const o=books[focus];focus=-1;pd=null;if(turn){turn.o.leaf.classList.remove('on');turn=null}openT=0;clearTimeout(openTimer);stage.classList.remove('focus');
     if(o){o.inImg.src=o.b.pages[0];o.pgImg.src=o.b.pages[1]}books.forEach(b=>{b.v.rz+=(Math.random()-.5)*120})}
   $('bk-x').onclick=close;
   stage.querySelectorAll('.bk-nav button').forEach(b=>b.onclick=()=>{const n=(focus+ +b.dataset.d+N)%N;focus=-1;open(n)});
