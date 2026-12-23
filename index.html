@@ -3216,7 +3216,7 @@ window.__pfWhen=v=>new Promise(res=>{const r=document.documentElement;if(r.datas
     const el=document.createElement(k>=0?'button':'div');el.className='lg'+(k>=0?' has':'');
     el.innerHTML='<img src="assets/logos/'+l[0]+'.webp" alt="'+(copy?'':nm[1])+'" loading="lazy"><span>'+T(nm[0],nm[1])+'</span>';
     if(copy){el.setAttribute('aria-hidden','true');el.tabIndex=-1}
-    if(k>=0){if(!copy)el.setAttribute('aria-label',nm[1]);el.onclick=()=>openCase(k)}
+    if(k>=0){if(!copy)el.setAttribute('aria-label',nm[1]);el.onclick=()=>openCase(k,l[0])}
     ltrack.appendChild(el);
   }));
   const pgrid=document.getElementById('pgrid');
@@ -3254,7 +3254,24 @@ window.__pfWhen=v=>new Promise(res=>{const r=document.documentElement;if(r.datas
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!lv.hidden)closeLogo()});
   const cs=document.getElementById('cs'),csBody=document.getElementById('cs-body'),csBoard=document.getElementById('cs-board');
   let ci=0,csFocus=null;
-  function openCase(k){
+  const motionIds=new Set(['rahma','ishraf','mahsoul','anas','bravon','coffee','technova','mawj','anamil']);
+  function openMotion(id,variant){
+    const last=document.activeElement,previous=document.body.style.overflow;
+    const modal=document.createElement('dialog'),frame=document.createElement('iframe');
+    modal.style.cssText='position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#111;overflow:hidden';
+    frame.style.cssText='display:block;border:0;width:100%;height:100%';
+    frame.title=PROJ[byId[id]][L()==='en'?2:1];
+    const name=id==='rahma'&&variant==='rahma'?'rahma-tall':id;
+    frame.src='motion/'+(L()==='en'?'en':'ar')+'/'+name+'.html';
+    function onMessage(e){if(e.source===frame.contentWindow&&e.data==='close-motion')modal.close()}
+    function exit(){modal.close()}
+    addEventListener('message',onMessage);addEventListener('hashchange',exit);
+    modal.onclose=()=>{removeEventListener('message',onMessage);removeEventListener('hashchange',exit);modal.remove();document.body.style.overflow=previous;last?.focus({preventScroll:true})};
+    modal.append(frame);document.body.append(modal);modal.showModal();document.body.style.overflow='hidden';frame.focus()
+  }
+  function openCase(k,variant){
+    const candidate=PROJ[(k+PROJ.length)%PROJ.length]?.[0];
+    if(motionIds.has(candidate)){if(!cs.hidden)closeCase();return openMotion(candidate,variant)}
     ci=(k+PROJ.length)%PROJ.length;const p=PROJ[ci];
     if(cs.hidden){csFocus=document.activeElement;cs.hidden=false;document.body.style.overflow='hidden'}
     document.getElementById('cs-no').textContent=pad(ci+1)+' / '+pad(PROJ.length);
