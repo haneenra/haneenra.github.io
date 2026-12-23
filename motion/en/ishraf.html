@@ -213,64 +213,80 @@ function render(){
  if(!wash||end===1)return
  story(p,R,x,y,wash,end)
 }
+/* Lucide 0.468.0
+ISC License
+
+Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+*/
+const narrative=[["#3c543c", "#d7f591", "#ebece7"], "en", [["graduation-cap", [["M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z", false], ["M22 10v6", true], ["M6 12.5V16a6 3 0 0 0 12 0v-3.5", false]], "The student", "The dot at the heart of the mark represents the student."], ["eye", [["M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0", false], ["M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0", true]], "The eye", "We follow each step in the student’s learning."], ["hand-heart", [["M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16", false], ["m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9", false], ["m2 15 6 6", false], ["M19.5 8.5c.7-.7 1.5-1.6 1.5-2.7A2.73 2.73 0 0 0 16 4a2.78 2.78 0 0 0-5 1.8c0 1.2.8 2 1.5 2.8L16 12Z", true]], "Care", "Support gives students the confidence to try."], ["search-check", [["m8 11 2 2 4-4", false], ["M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0", false], ["m21 21-4.3-4.3", false]], "The lens", "Even the smallest signs of progress come into focus."], ["logo", [], "Ishraf", "Guiding students and caring for their progress."]]];
+for(const [,parts] of narrative[2])for(const part of parts){
+ const el=document.createElementNS('http://www.w3.org/2000/svg','path')
+ el.setAttribute('d',part[0]);part.push(el.getTotalLength());part[0]=new Path2D(part[0])
+}
 function story(p,R,x,y,wash,end){
- function pool(color){
- const radius=Math.hypot(w*.68,h*.86),q=R(.304,.396)-R(.801,.875)
- ctx.save();ctx.globalAlpha=R(.304,.333)-R(.837,.875);ctx.fillStyle=color;ctx.beginPath();ctx.arc(w*.5,h*.726,radius*q,0,tau);ctx.fill();ctx.restore()
- }
- const c=ctx,m=mixN,pi=Math.PI,k=lw/296,L='#d7f591',D='#283428',F='#3c543c',W='#ebece7'
- const pop=R(.323,.41)-end,eye=R(.438,.49)-R(.544,.608),hands=R(.544,.608)-R(.652,.71),lens=R(.652,.71)-R(.756,.798),student=R(.337,.398)-R(.438,.49),blink=R(.512,.524)-R(.524,.536)
- const wide=w>h*1.13,b=Math.min(w*(wide?.0021:.00355),h*.0031),s=m(k,b,pop),cx=m(x-7*k,w*(wide?.33:.5),pop)+b*(sin((p-.42)*44)*student*11+sin((p-.75)*54)*lens*22),cy=m(y-76*k,h*(wide?.49:.365),pop)-b*student*15*sin((p-.37)*58)
- function dot(u,v,r,col){c.beginPath();c.arc(u,v,r,0,tau);c.fillStyle=col;c.fill()}
+ const [[base,lime,paper],lang,slides]=narrative,c=ctx,wide=w>h*1.15,rtl=lang==='ar'
+ const t=(p-.357)/.109,stage=R(.321,.374)-R(.813,.863),ix=wide?w*(rtl?.69:.31):w*.5,iy=h*(wide?.49:.35)
+ const tx=wide?w-ix:w*.5,ty=h*(wide?.49:.704),size=Math.min(h*.27,w*(wide?.21:.43)),radius=size*.78
+ function disc(X,Y,r,color){c.beginPath();c.arc(X,Y,r,0,tau);c.fillStyle=color;c.fill()}
  c.save()
- const bg=R(.31,.372)-R(.843,.875)
- c.globalAlpha=bg;pool(F)
- c.globalAlpha=1
- c.translate(cx,cy);c.scale(s,s)
- const show=R(.315,.35)-R(.85,.87)
- c.globalAlpha=show
- const orbit=student+eye*.25
- if(orbit>0)for(let i=0;i<5;i++){
- c.globalAlpha=orbit*(.6-i*.108);c.beginPath();c.arc(0,0,40+i*17+12*sin(p*48+i*.6),0,tau);c.lineWidth=.55;c.strokeStyle=L;c.stroke()
- for(let j=0;j<3;j++){let t=i*1.8+p*19+j*tau/3,r=40+i*17+12*sin(p*48+i*.6);dot(r*cos(t),r*sin(t),1.6,L)}
+ c.globalAlpha=R(.307,.334)-R(.837,.875)
+ disc(w*.5,h*.726,Math.hypot(w*.68,h*.86)*(R(.304,.396)-R(.801,.875)),base)
+ const fade=R(.315,.35)-R(.85,.87),home=R(.32,.373)-R(.772,.805),scale=1-stage*(1-size*.98/Math.max(lw,lh))
+ c.globalAlpha=fade*(1-home)
+ c.drawImage(logo,x+(ix-x)*stage-lw*scale/2,y+(iy-y)*stage-lh*scale/2,lw*scale,lh*scale)
+ c.lineCap=c.lineJoin='round'
+ c.globalAlpha=stage*.22;c.strokeStyle=paper;c.lineWidth=1
+ c.beginPath();c.arc(ix,iy,radius,-tau/4,tau*.75);c.stroke()
+ const progress=Math.max(0,Math.min(1,t/4))
+ c.globalAlpha=stage;c.strokeStyle=lime;c.lineWidth=2
+ c.beginPath();c.arc(ix,iy,radius,-tau/4,tau*(progress-.25));c.stroke()
+ for(let i=0;i<4;i++){
+  const a=tau*(i-1)/4
+  disc(ix+radius*Math.cos(a),iy+radius*Math.sin(a),size*.016,i<=t?lime:paper)
  }
- if(lens>0){
- c.globalAlpha=lens
- for(let i=-6;i<=6;i++)for(let j=-5;j<=5;j++){
- const u=i*22-34*sin((p-.75)*54),v=j*22+9*cos(p*61),f=1-ramp(Math.hypot(u,v),37,57)
- dot(u*(1+.16*f),v*(1+.16*f),(.85+3.2*f)*lens,f>.5?L:'#9baa92')
- }}
- c.globalAlpha=show;c.lineCap='round';c.lineJoin='round'
- const t=student+eye+hands+lens
- c.strokeStyle=W;c.lineWidth=27-16*t
- for(let d of [-1,1]){
- c.beginPath()
- for(let i=0;i<=80;i++){
- let u=i/80,A=-.48-u*2.18,U=60*cos(A)*d,V=60*sin(A)*d
- let X=U*(1-t)+student*U*1.7+eye*(1-2*u)*84*d+hands*d*(8+66*sin(u*pi*.49))+lens*d*59*cos(pi*u)
- let Y=V*(1-t)+student*V*1.7-eye*d*43*sin(pi*u)*(1-blink)+hands*(54-98*u*u)-lens*d*59*sin(pi*u)
- if(i)c.lineTo(X,Y);else c.moveTo(X,Y)
- }
- c.stroke()
- if(hands>0){c.save();c.globalAlpha=hands;c.lineWidth=9*hands;c.beginPath();c.moveTo(d*66,3);c.quadraticCurveTo(d*57,-17,d*31,15);c.stroke();c.restore()}
- }
- const handle=1-student-eye-hands
- if(handle>.001){c.lineWidth=handle*(19-6*lens);c.beginPath();c.moveTo(45,45);c.lineTo(45+handle*(32+13*lens),45+handle*(32+13*lens));c.stroke()}
- c.save();c.translate(eye*21*sin((p-.51)*62),hands*(-8+9*sin(p*59)));c.scale(1,1-blink*.97)
- dot(0,0,21+student*11-13*lens,W);c.globalAlpha=show*pop;dot(0,0,21+student*11-13*lens,L)
- if(eye>0){dot(0,0,10*eye,F);dot(-4,-5,3.4*eye,W)}
- if(lens>0){c.save();c.globalAlpha*=lens;c.strokeStyle=W;c.lineCap='round';c.lineWidth=2.3;c.beginPath();c.arc(0,0,46,3.55,4.25);c.stroke();c.restore()}
- c.restore();c.restore()
- const tx=wide?w*.735:x,ty=h*(wide?.49:.704),fs=Math.min(w*(wide?.071:.124),h*.128)
- c.save();c.textAlign='center';c.direction='ltr';c.textBaseline='middle'
- for(let [start,stop,title,sub] of [[.344,.462,'The student','The central dot represents the student.'],[.462,.566,'The eye','We follow each step of the learning journey.'],[.566,.675,'Helping hands','Support gives students the confidence to try.'],[.675,.793,'The lens','We notice the smallest signs of progress.'],[.793,.84,'Ishraf','Following each student’s progress with care and guidance.']]){
- const enter=R(start,start+.014),leave=R(stop-.014,stop)
- c.globalAlpha=enter-leave;if(enter===leave)continue
- c.fillStyle=L;c.font='bold '+fs+'px Arial';c.fillText(title,tx+fs*.55*(1-enter-leave),ty-fs*.25)
- c.fillStyle=W;c.font=Math.min(w*.043,h*.031,25)+'px Arial';c.fillText(sub,tx,ty+fs*.62+13+(1-enter)*16,w*(wide?.415:.9))
+ slides.forEach(([id,parts,title,sub],i)=>{
+  const a=t-i,A=ramp(a,-.15,.15),B=i===4?R(.822,.854):ramp(a,.85,1.15),alpha=A-B
+  if(alpha<=0)return
+  c.save();c.globalAlpha=alpha
+  c.translate(ix,iy+size*.18*(1-A-B));c.rotate((A+B-1)*.26)
+  const unit=size/24*(.78+.22*alpha)
+  c.scale(unit,unit);c.translate(-12,-12)
+  if(id==='gavel'){c.translate(4,20);c.rotate(-.41*(ramp(a,.19,.46)-ramp(a,.46,.59))+.08*(ramp(a,.59,.66)-ramp(a,.66,.8)));c.translate(-4,-20)}
+  parts.forEach(([path,highlight,len],j)=>{
+   let q=ramp(a,-.14+j*.032,.19+j*.032)
+   if(id==='chart-no-axes-combined'&&j===3)q=ramp(a,.2,.57)
+   if(!q)return
+   c.save();c.lineWidth=1.55;c.strokeStyle=highlight?lime:paper
+   if(id==='hand-heart'&&j===3){let s=1+.15*Math.sin(Math.PI*ramp(a,.32,.8));c.translate(17,6);c.scale(s,s);c.translate(-17,-6)}
+   if(q<1){c.setLineDash([len,len]);c.lineDashOffset=len*(1-q)}
+   c.stroke(path);c.restore()
+  })
+  c.restore()
+  const fs=Math.min(w*(wide?.053:.105),h*.089),max=w*(wide?.405:.9)
+  c.save();c.globalAlpha=alpha;c.textAlign='center';c.textBaseline='middle';c.direction=rtl?'rtl':'ltr'
+  c.fillStyle=lime;c.font='bold '+fs+'px Arial';c.fillText(title,tx,ty-fs*.36+fs*.5*(1-A-B),max)
+  c.fillStyle=paper;c.font=Math.min(w*(wide?.018:.044),h*.034,26)+'px Arial';c.fillText(sub,tx,ty+fs*.64+10+fs*.7*(1-A-B),max);c.restore()
+ })
+ if(slides[0][0]==='graduation-cap'){
+  let X=12,Y=17
+  for(const [i,dx,dy] of [[1,12,12],[2,17,5],[3,11,11]]){
+   let u=ramp(t,i-.2,i+.2);X+=(dx-X)*u;Y+=(dy-Y)*u-4*Math.sin(u*Math.PI)
+  }
+  c.globalAlpha=home;disc(ix+(X-12)*size/24,iy+(Y-12)*size/24,size*.046,lime)
  }
  c.restore()
 }
-
 logo.onload=measure;logo.src="data:image/webp;base64,UklGRt4MAABXRUJQVlA4WAoAAAAQAAAAJwEAOwEAQUxQSOILAAABx0MkQAL6/7XVHhHbQFbvgsLDbduq1Wrb1tEYrI3E0MjBieBwAnH3jcc9WHLYcMIJ/f/DHnPMueYaa1923xH9nwBYsAZHWzt7Bq9MTk6OX+672F6oRcXxwuNf9Lg211IROPmIYf6YrMp1txj21lA+OzrPVM7lrodMcX+OOs+0v8tJNxnF0/nnOaN5Md8sMqrd+WWO0a3LJ92M8VYe2WekJ/LGLCOeLxj36fxwiaFuvJztaWmoAYCGhnNjj979EwiZF74xwPdXj0K943EIbMwF9F48iQDHfvninP2a6Hka4Tav+uGW9a7S6z2E3rzug7Tdc3osHUcqp33Qcu+o/xrpLfyjR7utU30RKd9V41Gj/aL2d6S/To1NJvtFbcTxtBYTg5WofAnRvKfEY+b6TN09RFWJtcYqUncEkZ3Uoa3GqIsI69BSZ6i6gwA7r6+WWLb09lZPANhQoaGo+hiee99QeX3EE66pfDcTVYfhs65Iz+/P+MBpDY4ZaUflNDw+ZZAfjuihSoN1JpqmZgL1NgZ8RQ3QoImomUB7iIHPqkGjZCBqFqB8kSls04ICh82zqHEeujVMZ5cWFGideir+Cd13TKsaFGgcKr6HajPT+0zttMKgaW5pQHWJaVbDNTeahopQZbr1sOn2yTBrCi0atYwV3GgYui9C8RzjBTea5a0CFC8xxN3dXQ8fvMy4nbEK3esURun3RR/kQ8sa8OtGozS4rcD9Kj2+74PuUMnhiye4XbTJXTe4/0H13bPwOSuC73tOtMm205DbCWq/gvfeMk/g3+2sSegMdyq/Q5jd09NtCLHTiRb64kZlxNZi9502dK4gusecrhmo6HKJqoix01sD0YWaS4jyMZeiuajZg0i7DFjkg9NfojmNBLFudYBFx504I2ijYi3iLVs0Cdy4UGaWiicQcxGMRD5qRtN9anYg7uX+glGXNdRvIPaFTyTf1MOs4ZSQ98NB7q8L5YyPkS2WLU3nGayFsQP1ITpP5xeEAe0pqs7mlkIIF7SoXp9TcMlfEbo99DibUzDqaw26t+n1Q05Bt5956D6k57WcglofvdAdo/eFnAK8V4NyPQO8mFeAv1Vaoc0g8wvw1OVVDdRfhFHKMQAGirsH9havwisDPZZrAn0dCvMfKyWD4TzKe7vhMO+xAnU637WFNJPvJkNazHe3Q/qa7+6HtJHvbob0Od9NhDSf706FNJnvEFJTxQQ5f7Nici6cG3kP4SD3Pwtly1PL6Oz9myPt+QahwGP/NqV7Eznmehgf9D7Q/UduQRjQfkfdzbyCEApKZ6nfk1OG/V2D7iJ9vs4nmPX1Arol+v0nn2DAzz3ofqHvvXyCEz4uQHeS/j/nE+CnGpRrGOLVnIKCTg+0GWZeAQobLntdUL8WyN+5BUBrcb/Mcid8MtS6HBMqgy0Z5o+HL6cyYDEcmmWRh8dukKpLT7dVpoxCYVvUmqi4gENnFWiTPQljdoyKHShvowLl8Uqo2A9ho4m+OzTFqpuKaxB/cxqwCF0j9ZCakNc43cxp+9RscoDTgoH2I3SaqvPwtGSRTy6sj85X6sLXgkUKTozMLJXh7a5F4HYhgAEe3DoTwFVqw33eacAk553o7zfLj3t6TPV2BTpXmwRuRV97FL86rnaFHnvhTnfYdNCJVX766Lw97NbynF5H4X7ebd8ocKMfKm8u3bw8ODh47cUXeh+GIt37rHLSbTEFAf8BxW0FmNWNLR460nYMikN0v2kXuNFDb8qgSkUYdtGNeo2p+gpVKnZZBgobakhTH1S3FfZh2g43PlBbSc1v6D6iIoz7w41XtZCWLugOU3HcOlBgrxZScR/KbdSEeZsV2KaFieBeQjuhJgy8rMBeLWAiqNtQT6h53kLQ4FU14NReKF3QP0vNN7CxBh/qARgNYBI++6kKIyca3PQBoOuVh4/n4PcWVWHmGQ3Sz8Hjk6+dPkw3wfs6VY/aCasqPOUrndTtgaX/VuFidLqpewe21iGr4vKJuiuwthKLEWmmNuytRPbGYov69oIWWReDu/RqL6hxN3Xj9G0vqJG7NWkaYYD2wo4ayZ60PGSY9sKqB/J5Ck5tMVh74U8fJOeCqi4yaHvhlB+SC4UwOj4xeHsBvg6+7PbT85rpNBje+zv0y/VzR11OXLz5nWk2GDrDSPOoFg0G7MWsCCRatBh64lUPAIkWLQa8jdMMDk+0aDIgQu8hTLRoM7RFZhfyRIs2A3ojsgvnRItGAzoisQbNRItWA45spO85lBMtmg3AXLq6oJ9o0XBAzVJapuA30aLlANQ9DW5/FP4TLdru4MCncB4XEGaiRfMdPHOv5OvzRA0CTrSYBw7vnJn/4bT/5cnlBOEnWswNMU20misPSJS+VCCQ6LASgaRigqRigqRigsTtTqUCiRMql4nD7QoGEtE6KpuC+6h0Xtw98BT/7///b3Dh2acnRyshPHS/8sHylY4FwVSFg9L/UrIteG6rBgqzAgKksYHCHHSiDAwwR5K37ALM/uavMRiAZQ2T5rhQaI7qryQfix6Q/JJdI5JHxnjKw5Myx3n4g6yi2BYzLF+G5SdDasxDFJYO2RawsjAg4SGU9lYUnnl5nE03JEVTPPXyMJsggSn6vVzIKJSDLSDZOKQkQVbh6YHrsMZNAQ4XXMmusDMEK2WOl2ktcweVBjT8JPkU0iLJNYSdk6L439aqhmoqH+33tknyY4XjJoUVjr7UHQuqY4HSnfsttoKkM7gLT/ZIhjNO1Z7UUdiQJc+D+sqyH0N5S/Ubxlgq36qwLWBIyyxfH0aRXnss0c7y9xVupoNChFig7x0jJak4K3gWwl0GaCNIzobzTVAfwHcGaa3bSg0aFML/TwaaHRSmai0Ff/t7Tcf5dhzateC0ZqEFAYMZF8x4G6O8APExB1400EgKNgVHvVF8Ec7nZDRQwVujAoXwTTFUZdftg4hdFkFZRFN1BLfni1Jot4jOW2oykHOCJU8Tkj/U8F1SstTLQG4KrnuiFB4ltM8PwXogK4JePyckR3xsSlrMsyJgIJuCU35WJfDZKrlnnjvBUdjoh8JpL5DsmWc0RUdDQSg0zzlfDT4avfQG89hQSaSWBDueeg1Vm6J2L78ELz0dMRRSNOCFwglPkDTkjV3B9UB6w2nOGx8Ei4G0h9OeNx4KfsfmZN4YETCQjnBO5I2W4AbDQd6ApDuM655qjTIfmzdhLHnqMspyHHYFDIOeHppiQPA1DuOSNg/vg9kTLLo1RqhR0qAyLNiIAyT0MBYMhRey4KKkW+WOgPFp1KuWjHppkiALbkv+VPkQnVkJ9SChl7WM2ZQsq9BTTQogKur9CITCy5lAsa8jGoU0rEp4Qa1b8snDsgTGeKxxPg0QsUMLEnqg8LlGQ3yey5oUZkXUuJqKmyJOaV2XUI1SZALlmwqUjyrcSAVk/K0E0U+lfcnNTPjoQLdzDlR4KdgPCTLygU6HhFsqFCML5ujsROcapw3B16DOOpCv6hXwSkK6NVCMLPhG900HKi67UPgiKAy7kFy94ISfIn6V1e1QPB6/c9+oWyU4ReVHbTrXwkKf26Fv5vpOVpfDdxHJpb4jAOr6Vum4igic0TpPxVMi8tYZAG0PKYSDdm9gaNRJ5TfEIOBpOLgXUQyhOTQgEq+RLcBpPwBCQHjoj8EIsgUAPvuoA4AoAbdSB59Rqj0AD204NE7AlVTNImNQdkfrOMo+iBOAm2m5Bc/x6YNwXGUD4ntetlMEoO1FcFtt8B6ZB9VwfOC0BfeB92ov03VoMvbiy34QH6arEGIk7kH/2P39cq8vIoJhZa+kAZVNSV3FBP+d5HTFZKpi8l7wxQhDn1l2a9gWFE6aoETxB6vUGuAFHadNMSJB9v+ia7MpKNzJvhU6w5InJAOZV0vTUIrML5X7WgCA5hvPLPFU8jr7WPYMDDpKKcywBoMuUbqSfW1lrmbd+vN6pyHKkf0tZWazjgeLI62HFaa26dhsAJShCTw+gCX+yrZjnt7ChPVlyLfnM2zIzxNkPj1mzzMv51BJKHlYgwUtQfWvsKElnunsX4IVLQGgevDFlqC0MApL+gBWUDgg1gAAAJAXAJ0BKigBPAE+MRiMRKIhoRAUACADBLS3cLuwjaAE9gHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbHAAAP7/94EAAAAAAAAAAAAAAAA=";addEventListener('resize',measure);addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(render)},{passive:true})
 </script></html><script>if(parent!==window){function dismiss(){parent.postMessage('close-motion','*')}document.querySelector('a[href="index.html"]').onclick=e=>{e.preventDefault();dismiss()};addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()})}</script>
