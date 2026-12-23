@@ -4009,7 +4009,25 @@ window.__pfWhen('layout').then(()=>{(function(){
     panel.querySelector('[data-a="zoom"]').onclick=()=>zoom(o.b.pages[zoomPage]);
     if(window.lucide)lucide.createIcons()}
   let zoomPage=0;
-  function open(i){const o=books[i];if(!o)return;focus=i;hov=-1;hideTip();spread=0;zoomPage=0;openT=0;stage.classList.add('focus');fillPanel(o);showSpread(0);
+  function open(i){
+    if(!window.HTMLDialogElement)return classicOpen(i)
+    hideTip()
+    const d=document.createElement('dialog'),frame=document.createElement('iframe')
+    d.style.cssText='position:fixed;inset:0;border:none;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#f6f5f2'
+    frame.title=L('تصفّح الكتاب','Book preview')
+    frame.style.cssText='display:block;width:100%;height:100%;border:0'
+    frame.src='reader.html?book='+i+'&lang='+(ar()?'ar':'en')
+    const receive=e=>{
+      if(e.source!==frame.contentWindow||(location.protocol!=='file:'&&e.origin!==location.origin))return
+      if(e.data==='ready')frame.contentWindow.postMessage(BOOKS,'*')
+      if(e.data==='close')d.close()
+    }
+    window.addEventListener('message',receive)
+    const old=root.style.overflow
+    d.onclose=()=>{root.style.overflow=old;window.removeEventListener('message',receive);d.remove()}
+    d.append(frame);document.body.append(d);d.showModal();root.style.overflow='hidden';frame.focus()
+  }
+  function classicOpen(i){const o=books[i];if(!o)return;focus=i;hov=-1;hideTip();spread=0;zoomPage=0;openT=0;stage.classList.add('focus');fillPanel(o);showSpread(0);
     books.forEach(b=>{if(b!==o){b.v.rz+=(Math.random()-.5)*240;b.v.z+=150}});clearTimeout(openTimer);openTimer=setTimeout(()=>{if(focus===i)openT=.92},650)}
   function close(){if(focus<0)return;const o=books[focus];focus=-1;pd=null;if(turn){turn.o.leaf.classList.remove('on');turn=null}openT=0;clearTimeout(openTimer);stage.classList.remove('focus');
     if(o){o.inImg.src=o.b.pages[0];o.pgImg.src=o.b.pages[1]}books.forEach(b=>{b.v.rz+=(Math.random()-.5)*120})}
